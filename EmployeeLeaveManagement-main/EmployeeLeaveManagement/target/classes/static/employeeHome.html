@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Employee Home</title>
+  <style>
+    table, th, td { border: 1px solid black; border-collapse: collapse; padding: 5px; }
+    th { background-color: #f2f2f2; }
+  </style>
+</head>
+<body>
+<h2>Send Leave Request</h2>
+<form id="leaveForm">
+  Employee ID: <input type="number" id="employeeId" required><br>
+  Start Date: <input type="date" id="startDate" required><br>
+  End Date: <input type="date" id="endDate" required><br>
+  Reason: <input type="text" id="reason" required><br>
+  <button type="submit">Send</button>
+</form>
+
+<h2>My Leave Requests</h2>
+<table id="requestsTable">
+  <tr><th>Start Date</th><th>End Date</th><th>Reason</th><th>Status</th></tr>
+</table>
+
+<script>
+  // Load requests
+  function loadRequests() {
+      const employeeId = document.getElementById('employeeId').value;
+      if (!employeeId) return;
+      fetch('/employee/requests/' + employeeId)
+      .then(res => res.json())
+      .then(data => {
+          const table = document.getElementById('requestsTable');
+          table.innerHTML = '<tr><th>Start Date</th><th>End Date</th><th>Reason</th><th>Status</th></tr>';
+          data.forEach(r => {
+              const row = table.insertRow();
+              row.insertCell(0).innerText = r.startDate;
+              row.insertCell(1).innerText = r.endDate;
+              row.insertCell(2).innerText = r.reason;
+              row.insertCell(3).innerText = r.status;
+          });
+      });
+  }
+
+  document.getElementById('leaveForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const employeeId = document.getElementById('employeeId').value;
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      const reason = document.getElementById('reason').value;
+
+      fetch('/employee/request-leave', {
+          method:'POST',
+          headers:{'Content-Type':'application/x-www-form-urlencoded'},
+          body:`employeeId=${employeeId}&startDate=${startDate}&endDate=${endDate}&reason=${reason}`
+      }).then(()=>{
+          document.getElementById('startDate').value='';
+          document.getElementById('endDate').value='';
+          document.getElementById('reason').value='';
+          loadRequests();
+      });
+  });
+
+  setInterval(loadRequests,5000);
+</script>
+</body>
+</html>
